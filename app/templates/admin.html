@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron&family=Rajdhani&display=swap" rel="stylesheet">
+
+<style>
+body {
+    background: black;
+    color: white;
+    font-family: 'Rajdhani';
+    padding: 20px;
+}
+
+h2 {
+    color: red;
+    font-family: 'Orbitron';
+}
+
+.section {
+    margin-bottom: 30px;
+    padding: 15px;
+    background: #111;
+    border-radius: 10px;
+    box-shadow: 0 0 10px red;
+}
+
+button {
+    background: red;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+input {
+    margin: 5px;
+    padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2> Admin Dashboard</h2>
+
+<!-- USERS -->
+<div class="section">
+<h3>👥 Users</h3>
+
+{% for u in users %}
+<p>
+{{ u.email }} - {{ "Approved" if u.approved else "Pending" }}
+
+{% if not u.approved %}
+<a href="/approve/{{ u._id }}">
+    <button>Approve</button>
+</a>
+{% endif %}
+</p>
+{% endfor %}
+
+</div>
+
+<!-- ADD PRODUCT -->
+<div class="section">
+<h3>📦 Add Product</h3>
+
+<form method="POST" action="/add_product">
+<input name="name" placeholder="Product Name" required>
+<input name="price" placeholder="Price" required>
+<input name="category" placeholder="Category">
+<input name="stock" placeholder="Stock">
+<button>Add Product</button>
+</form>
+
+</div>
+
+<!-- PRODUCTS -->
+<div class="section">
+<h3>🛒 Products</h3>
+
+{% for p in products %}
+<p>{{ p.name }} - ₹{{ p.price }}</p>
+{% endfor %}
+
+</div>
+
+<!-- ORDERS -->
+<div class="section">
+<h3>📦 Orders</h3>
+
+{% for o in orders %}
+<p>{{ o.user }} - {{ o.status }}</p>
+{% endfor %}
+
+</div>
+
+</body>
+</html>

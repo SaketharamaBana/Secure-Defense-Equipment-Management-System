@@ -1,0 +1,1 @@
+{% extends 'base.html' %} {% block header %}Audit Logs{% endblock %} {% block content %}<ul>{% for l in logs %}<li>{{ l.action }} - {{ l.user_email }} - {{ l.timestamp }}</li>{% endfor %}</ul>{% endblock %}

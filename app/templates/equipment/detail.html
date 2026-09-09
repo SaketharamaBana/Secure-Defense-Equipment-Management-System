@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block header %}Equipment Details{% endblock %}
+
+{% block content %}
+<style>
+    .asset-blueprint { background: #102331; border-radius: 10px; overflow: hidden; }
+    .asset-blueprint svg { background-image: linear-gradient(rgba(168,216,223,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(168,216,223,.08) 1px, transparent 1px); background-size: 24px 24px; }
+    .blueprint-part { fill: #245b73; stroke: #a8d8df; stroke-width: 2; }
+    .blueprint-part:hover, .blueprint-part:focus { fill: #2d7890; outline: 3px solid #ffc107; }
+    .blueprint-label { fill: #dff5f6; font-size: 12px; font-weight: 600; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="text-uppercase text-muted small fw-semibold mb-1">Asset registry</p>
+        <h2 class="h4 mb-1">{{ item.name }}</h2>
+        <p class="text-muted mb-0">{{ item.asset_id }} · {{ item.category }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if session.get('role') in ['ADMIN', 'MANAGER'] %}
+        <a href="{{ url_for('equipment.edit', item_id=item._id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+        {% endif %}
+        <a href="{{ url_for('equipment.index') }}" class="btn btn-outline-primary btn-sm">Back to equipment</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="asset-blueprint p-3">
+            <svg viewBox="0 0 420 260" role="img" aria-labelledby="blueprint-title blueprint-description" class="w-100">
+                <title id="blueprint-title">Generic equipment asset blueprint</title>
+                <desc id="blueprint-description">A non-operational schematic for inventory identification and maintenance.</desc>
+                <rect class="blueprint-part" x="75" y="82" width="270" height="96" rx="12" tabindex="0" aria-label="Main housing"></rect>
+                <rect class="blueprint-part" x="112" y="50" width="80" height="32" rx="6" tabindex="0" aria-label="Control module"></rect>
+                <rect class="blueprint-part" x="228" y="178" width="90" height="30" rx="6" tabindex="0" aria-label="Power unit"></rect>
+                <circle class="blueprint-part" cx="210" cy="130" r="26" tabindex="0" aria-label="Inspection module"></circle>
+                <text class="blueprint-label" x="133" y="70">CONTROL</text>
+                <text class="blueprint-label" x="158" y="135">ASSET</text>
+                <text class="blueprint-label" x="241" y="197">POWER</text>
+                <text class="blueprint-label" x="145" y="235">INVENTORY BLUEPRINT</text>
+            </svg>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Generic identification view for inventory and maintenance only.</p>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div><h3 class="h6 mb-1">Asset overview</h3><p class="text-muted small mb-0">Current registry information</p></div>
+                    <span class="badge bg-{{ 'success' if item.status == 'AVAILABLE' else 'warning text-dark' if item.status == 'UNDER_MAINTENANCE' else 'secondary' }}">{{ item.status }}</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6"><small class="text-muted d-block">Asset ID</small><strong>{{ item.asset_id }}</strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Category</small><strong>{{ item.category }}</strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Condition</small><strong>{{ item.condition or 'N/A' }}</strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Location</small><strong>{{ item.location or 'N/A' }}</strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Assigned user</small><strong>{{ item.assigned_user or 'Unassigned' }}</strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Last updated</small><strong>{{ item.updated_at.strftime('%Y-%m-%d %H:%M') if item.updated_at else 'N/A' }}</strong></div>
+                </div>
+                <hr>
+                <p class="text-muted small mb-1">Description</p>
+                <p class="mb-0">{{ item.description or 'No description provided.' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h3 class="h6 mb-0">Allocation history</h3></div>
+            <div class="card-body">
+                {% if allocations %}
+                <div class="list-group list-group-flush">
+                    {% for allocation in allocations %}
+                    <div class="list-group-item px-0"><strong>{{ allocation.status }}</strong><div class="small text-muted">{{ allocation.user_email }}</div></div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No allocation history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h3 class="h6 mb-0">Maintenance history</h3></div>
+            <div class="card-body">
+                {% if maintenance %}
+                <div class="list-group list-group-flush">
+                    {% for record in maintenance %}
+                    <div class="list-group-item px-0"><strong>{{ record.status }}</strong><div class="small text-muted">{{ record.issue_description or 'Maintenance record' }}</div></div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No maintenance history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

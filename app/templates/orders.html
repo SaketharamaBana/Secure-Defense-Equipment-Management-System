@@ -1,0 +1,9 @@
+<h2>📦 Orders</h2>
+
+{% for o in orders %}
+<div class="card p-3 mb-3">
+    <p><b>Status:</b> {{o.status}}</p>
+    <p><b>Total:</b> ₹ {{o.total}}</p>
+    <p><b>Address:</b> {{o.address}}</p>
+</div>
+{% endfor %}

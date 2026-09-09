@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block header %}Maintenance{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<div>
+		<p class="text-uppercase text-muted small fw-semibold mb-1">Asset operations</p>
+		<h2 class="h4 mb-1">Maintenance Records</h2>
+		<p class="text-muted mb-0">Track active repairs and completed service work.</p>
+	</div>
+	<a href="{{ url_for('equipment.index') }}" class="btn btn-outline-primary btn-sm">
+		<i class="fa-solid fa-boxes-stacked me-2" aria-hidden="true"></i>Equipment
+	</a>
+</div>
+
+{% if records %}
+<div class="card border-0 shadow-sm">
+	<div class="table-responsive">
+		<table class="table table-hover align-middle mb-0">
+			<thead class="table-light">
+				<tr>
+					<th scope="col">Equipment</th>
+					<th scope="col">Issue</th>
+					<th scope="col">Priority</th>
+					<th scope="col">Technician</th>
+					<th scope="col">Started</th>
+					<th scope="col">Status</th>
+					<th scope="col" class="text-end">Update</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for record in records %}
+				<tr>
+					<td>
+						<strong>{{ record.equipment_name or 'Unknown equipment' }}</strong><br>
+						<small class="text-muted">{{ record.asset_id or 'N/A' }}</small>
+					</td>
+					<td>{{ record.issue_description or 'No description' }}</td>
+					<td>
+						{% set priority_style = {'LOW': 'secondary', 'MEDIUM': 'info text-dark', 'HIGH': 'warning text-dark', 'CRITICAL': 'danger'}.get(record.priority, 'secondary') %}
+						<span class="badge bg-{{ priority_style }}">{{ record.priority or 'MEDIUM' }}</span>
+					</td>
+					<td>{{ record.assigned_technician or 'Unassigned' }}</td>
+					<td>{{ record.start_date.strftime('%Y-%m-%d') if record.start_date else 'N/A' }}</td>
+					<td>
+						<span class="badge bg-{{ 'success' if record.status == 'COMPLETED' else 'warning text-dark' if record.status == 'OPEN' else 'secondary' }}">
+							{{ record.status or 'UNKNOWN' }}
+						</span>
+					</td>
+					<td>
+						{% if record.status != 'COMPLETED' %}
+						<form method="post" action="{{ url_for('maintenance.update', record_id=record._id) }}" class="d-flex gap-2 justify-content-end">
+							<label class="visually-hidden" for="maintenance-status-{{ record._id }}">Maintenance status</label>
+							<select id="maintenance-status-{{ record._id }}" name="status" class="form-select form-select-sm">
+								<option value="OPEN" {% if record.status == 'OPEN' %}selected{% endif %}>OPEN</option>
+								<option value="IN_PROGRESS" {% if record.status == 'IN_PROGRESS' %}selected{% endif %}>IN_PROGRESS</option>
+								<option value="COMPLETED">COMPLETED</option>
+							</select>
+							<input type="hidden" name="notes" value="{{ record.notes or '' }}">
+							<button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+						</form>
+						{% else %}
+						<span class="text-muted small">Completed</span>
+						{% endif %}
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm text-center p-5">
+	<i class="fa-solid fa-screwdriver-wrench fa-2x text-primary mb-3" aria-hidden="true"></i>
+	<h3 class="h5">No Maintenance Records</h3>
+	<p class="text-muted mb-0">There are currently no maintenance records to review.</p>
+</div>
+{% endif %}
+{% endblock %}
+

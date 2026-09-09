@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block header %}Add Equipment{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Asset ID</label>
+                    <input type="text" class="form-control" name="asset_id" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" name="name" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-control" name="category" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Condition</label>
+                    <select class="form-select" name="condition">
+                        <option value="NEW">NEW</option>
+                        <option value="GOOD">GOOD</option>
+                        <option value="FAIR">FAIR</option>
+                        <option value="POOR">POOR</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="4"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-control" name="location">
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save Equipment</button>
+                <a href="{{ url_for('equipment.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

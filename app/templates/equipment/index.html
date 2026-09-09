@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block header %}Equipment{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Equipment List</h4>
+    {% if session.get('role') in ['ADMIN', 'MANAGER'] %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('equipment.add') }}">Add Equipment</a>
+    {% endif %}
+</div>
+
+{% if items %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Asset ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Condition</th>
+                <th>Location</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.asset_id }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.category }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if item.status == 'AVAILABLE' else 'warning' if item.status == 'UNDER_MAINTENANCE' else 'secondary' }}">
+                        {{ item.status }}
+                    </span>
+                </td>
+                <td>{{ item.condition or 'NEW' }}</td>
+                <td>{{ item.location or 'N/A' }}</td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1 justify-content-end">
+                        <a href="{{ url_for('equipment.detail', item_id=item._id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                        {% if session.get('role') in ['ADMIN', 'MANAGER'] %}
+                        <a href="{{ url_for('equipment.edit', item_id=item._id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="{{ url_for('maintenance.create', equipment_id=item._id) }}" class="btn btn-sm btn-outline-warning">Service</a>
+                        {% endif %}
+                        {% if item.status == 'AVAILABLE' and session.get('role') in ['ADMIN', 'MANAGER', 'AUTHORIZED_USER'] %}
+                        <a href="{{ url_for('requests.create', equipment_id=item._id) }}" class="btn btn-sm btn-success">Request</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">No equipment found. Add some inventory to get started.</div>
+{% endif %}
+{% endblock %}
+

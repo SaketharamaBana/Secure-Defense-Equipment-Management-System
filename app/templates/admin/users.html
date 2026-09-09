@@ -1,0 +1,1 @@
+{% extends 'base.html' %} {% block header %}Users{% endblock %} {% block content %}<ul>{% for u in users %}<li>{{ u.email }} - {{ u.role }}</li>{% endfor %}</ul>{% endblock %}

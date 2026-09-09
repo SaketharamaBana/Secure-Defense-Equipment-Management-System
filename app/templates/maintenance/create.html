@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block header %}Create Maintenance{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-3">Equipment: {{ item.name }} ({{ item.asset_id }})</h5>
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Issue Description</label>
+                <textarea class="form-control" name="issue_description" rows="4" required></textarea>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Priority</label>
+                    <select class="form-select" name="priority">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM" selected>MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Assigned Technician</label>
+                    <input type="text" class="form-control" name="assigned_technician">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-control" name="notes" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Create Record</button>
+                <a href="{{ url_for('maintenance.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

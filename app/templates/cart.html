@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your Cart</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #000000, #1a0000, #330000);
+    font-family: 'Rajdhani', sans-serif;
+    color: white;
+}
+
+/* NAVBAR */
+.navbar {
+    background: black;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 15px red;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    color: red;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+}
+
+/* CONTAINER */
+.container {
+    padding: 30px;
+    display: flex;
+    gap: 20px;
+}
+
+/* LEFT SIDE */
+.cart-items {
+    flex: 2;
+}
+
+/* CARD */
+.card {
+    background: #111;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px red;
+    margin-bottom: 15px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+/* IMAGE */
+.card img {
+    width: 100px;
+    height: 100px;
+    background: #222;
+    border-radius: 8px;
+}
+
+/* TEXT */
+.price {
+    color: #00ff00;
+    font-weight: bold;
+}
+
+/* REMOVE */
+.remove {
+    color: red;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+/* RIGHT SIDE */
+.summary {
+    flex: 1;
+    background: #111;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px red;
+    height: fit-content;
+}
+
+/* BUTTON */
+.btn {
+    margin-top: 15px;
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: linear-gradient(45deg, red, darkred);
+    padding: 12px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">In Defense Store</div>
+    <a href="/products">⬅ Products</a>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- LEFT -->
+    <div class="cart-items">
+
+        <h2>⚠️ Your Cart</h2>
+
+        {% set total = 0 %}
+
+        {% for item in items %}
+        {% set total = total + item.price %}
+
+        <div class="card">
+            <img src="{{ item.image if item.image else '' }}">
+
+            <div>
+                <h3>{{ item.name }}</h3>
+                <p class="price">₹ {{ item.price }}</p>
+                <a href="/remove/{{ item._id }}" class="remove">Remove</a>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="summary">
+
+        <h3>💣 Order Summary</h3>
+        <hr>
+
+        <p>Total Items: {{ items|length }}</p>
+        <h2>₹ {{ total }}</h2>
+
+        <a href="/order" class="btn">Proceed to Checkout</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

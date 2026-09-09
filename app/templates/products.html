@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Defense Store</title>
+
+<!-- Tactical Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #000000, #1a0000, #330000);
+    font-family: 'Rajdhani', sans-serif;
+    color: white;
+}
+
+/* NAVBAR */
+.navbar {
+    background: black;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 15px red;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    color: red;
+    font-size: 20px;
+}
+
+.search-box input {
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+}
+
+.search-box button {
+    padding: 8px 12px;
+    background: red;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.cart-btn {
+    background: linear-gradient(45deg, red, darkred);
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+}
+
+/* PRODUCTS */
+.container {
+    padding: 30px;
+}
+
+.title {
+    font-family: 'Orbitron', sans-serif;
+    color: #ff1a1a;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 20px;
+}
+
+/* CARD */
+.card {
+    background: #111;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px red;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+/* IMAGE */
+.card img {
+    width: 100%;
+    height: 150px;
+    background: #222;
+    border-radius: 8px;
+}
+
+/* TEXT */
+.price {
+    color: #00ff00;
+    font-weight: bold;
+}
+
+.meta {
+    color: #aaa;
+    font-size: 14px;
+}
+
+/* BUTTON */
+.btn {
+    margin-top: 10px;
+    display: block;
+    text-align: center;
+    background: linear-gradient(45deg, red, darkred);
+    padding: 10px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">In Defense Store</div>
+
+    <div class="search-box">
+        <form method="GET">
+            <input type="text" name="q" placeholder="Search...">
+            <button>Search</button>
+        </form>
+    </div>
+
+    <a href="/cart" class="cart-btn">🛒 Cart</a>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container">
+    <div class="nav-links">
+    <a href="/products">Products</a>
+    <a href="/laws">Laws</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+</div>
+
+    <h2 class="title">⚠️ Products</h2>
+
+    <div class="products">
+
+        {% for p in items %}
+        <div class="card">
+
+            <img src="{{ p.image if p.image else '' }}">
+
+            <h3>{{ p.name }}</h3>
+            <p class="price">₹ {{ p.price }}</p>
+            
+
+            <p class="meta">Category: {{ p.category if p.category else 'General' }}</p>
+            <p class="meta">Stock: {{ p.stock if p.stock else 'Available' }}</p>
+
+            <a href="/add_to_cart/{{ p._id }}" class="btn">Add to Cart</a>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

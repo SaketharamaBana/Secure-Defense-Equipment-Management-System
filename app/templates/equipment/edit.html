@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block header %}Edit Equipment{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" name="name" value="{{ item.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-control" name="category" value="{{ item.category }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Condition</label>
+                    <select class="form-select" name="condition">
+                        <option value="NEW" {% if item.condition == 'NEW' %}selected{% endif %}>NEW</option>
+                        <option value="GOOD" {% if item.condition == 'GOOD' %}selected{% endif %}>GOOD</option>
+                        <option value="FAIR" {% if item.condition == 'FAIR' %}selected{% endif %}>FAIR</option>
+                        <option value="POOR" {% if item.condition == 'POOR' %}selected{% endif %}>POOR</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="AVAILABLE" {% if item.status == 'AVAILABLE' %}selected{% endif %}>AVAILABLE</option>
+                        <option value="ASSIGNED" {% if item.status == 'ASSIGNED' %}selected{% endif %}>ASSIGNED</option>
+                        <option value="UNDER_MAINTENANCE" {% if item.status == 'UNDER_MAINTENANCE' %}selected{% endif %}>UNDER_MAINTENANCE</option>
+                        <option value="REPAIR" {% if item.status == 'REPAIR' %}selected{% endif %}>REPAIR</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="4">{{ item.description or '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-control" name="location" value="{{ item.location or '' }}">
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Update Equipment</button>
+                <a href="{{ url_for('equipment.detail', item_id=item._id) }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

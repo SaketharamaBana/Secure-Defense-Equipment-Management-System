@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block header %}Request Equipment{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-3">Requesting: {{ item.name }} ({{ item.asset_id }})</h5>
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Reason</label>
+                <textarea class="form-control" name="reason" rows="4" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Expected Return Date</label>
+                <input type="date" class="form-control" name="expected_return_date">
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+                <a href="{{ url_for('equipment.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

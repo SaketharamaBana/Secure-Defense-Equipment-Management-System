@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block header %}Requests{% endblock %}
+
+{% block content %}
+<style>
+	.requests-hero {
+		background: linear-gradient(135deg, #183b56 0%, #245b73 100%);
+		color: #fff;
+		border-radius: 10px;
+	}
+	.requests-hero .eyebrow {
+		color: #a8d8df;
+		font-size: .72rem;
+		font-weight: 700;
+		letter-spacing: .12em;
+		text-transform: uppercase;
+	}
+	.requests-panel {
+		border: 1px solid #e2e8ee;
+		border-radius: 10px;
+		box-shadow: 0 5px 18px rgba(26, 52, 70, .06);
+	}
+	.requests-panel .table {
+		margin-bottom: 0;
+	}
+	.requests-panel thead th {
+		background: #f5f8fa;
+		border-bottom: 1px solid #dfe7ec;
+		color: #5b6b76;
+		font-size: .72rem;
+		letter-spacing: .06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.requests-panel tbody td {
+		padding: 1rem .75rem;
+		border-color: #edf1f3;
+	}
+	.equipment-name {
+		color: #183b56;
+		font-weight: 700;
+	}
+	.asset-label {
+		color: #6c7b85;
+		font-size: .8rem;
+	}
+	.status-badge {
+		font-size: .7rem;
+		letter-spacing: .03em;
+	}
+</style>
+
+<section class="requests-hero p-4 mb-4">
+	<div class="row align-items-center g-3">
+		<div class="col">
+			<div class="eyebrow mb-2">Asset operations</div>
+			<h2 class="h4 mb-2">Equipment Requests</h2>
+			<p class="mb-0 text-white-50">Manage equipment requests, approvals, and returns.</p>
+		</div>
+		<div class="col-auto">
+			<a href="{{ url_for('equipment.index') }}" class="btn btn-light">
+				<i class="fa-solid fa-boxes-stacked me-2" aria-hidden="true"></i>Browse Equipment
+			</a>
+		</div>
+	</div>
+</section>
+
+<form method="get" class="card border-0 shadow-sm mb-4">
+	<div class="card-body">
+		<div class="row g-2 align-items-end">
+			{% if session.get('role') in ['ADMIN', 'MANAGER'] %}
+			<div class="col-md-5">
+				<label for="requester" class="form-label small fw-semibold">Requester</label>
+				<input id="requester" name="requester" value="{{ request.args.get('requester', '') }}" class="form-control" placeholder="Search by email">
+			</div>
+			{% endif %}
+			<div class="col-md-4">
+				<label for="status" class="form-label small fw-semibold">Status</label>
+				<select id="status" name="status" class="form-select">
+					<option value="">All statuses</option>
+					{% for status in ['PENDING_APPROVAL', 'APPROVED', 'RETURNED', 'REJECTED'] %}
+					<option value="{{ status }}" {% if request.args.get('status') == status %}selected{% endif %}>{{ status }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div class="col-md-3 d-flex gap-2">
+				<button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+				<a href="{{ url_for('requests.index') }}" class="btn btn-outline-secondary">Clear</a>
+			</div>
+		</div>
+	</div>
+</form>
+
+{% if requests %}
+<section class="requests-panel bg-white overflow-hidden" aria-labelledby="requests-table-title">
+	<div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom">
+		<div>
+			<h3 id="requests-table-title" class="h6 mb-1">Request queue</h3>
+			<p class="text-muted small mb-0">Review current equipment allocation activity.</p>
+		</div>
+		<span class="badge text-bg-light border">{{ requests|length }} request{{ '' if requests|length == 1 else 's' }}</span>
+	</div>
+
+	<div class="table-responsive">
+		<table class="table align-middle">
+			<thead>
+				<tr>
+					<th scope="col">Equipment</th>
+					<th scope="col">Asset ID</th>
+					<th scope="col">Requester</th>
+					<th scope="col">Request Date</th>
+					<th scope="col">Expected Return</th>
+					<th scope="col">Status</th>
+					<th scope="col" class="text-end">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for request in requests %}
+				<tr>
+					<td>
+						<div class="equipment-name">{{ request.equipment_name or 'Unknown equipment' }}</div>
+					</td>
+					<td><span class="asset-label">{{ request.asset_id or 'N/A' }}</span></td>
+					<td>{{ request.user_email }}</td>
+					<td>{{ request.request_date.strftime('%Y-%m-%d') if request.request_date else 'N/A' }}</td>
+					<td>{{ request.expected_return_date or 'N/A' }}</td>
+					<td>
+						{% set status_style = {
+							'PENDING_APPROVAL': 'warning text-dark',
+							'APPROVED': 'success',
+							'RETURNED': 'secondary',
+							'REJECTED': 'danger'
+						}.get(request.status, 'light text-dark border') %}
+						<span class="badge bg-{{ status_style }} status-badge">{{ request.status }}</span>
+					</td>
+					<td>
+						<div class="d-flex justify-content-end gap-2">
+							{% if session.get('role') in ['ADMIN', 'MANAGER'] and request.status == 'PENDING_APPROVAL' %}
+							<form method="post" action="{{ url_for('requests.approve', request_id=request._id) }}">
+								<button type="submit" class="btn btn-sm btn-success" title="Approve equipment request" aria-label="Approve equipment request">
+									<i class="fa-solid fa-check me-1" aria-hidden="true"></i>Approve
+								</button>
+							</form>
+							{% elif request.status == 'APPROVED' %}
+							<form method="post" action="{{ url_for('requests.return_equipment', request_id=request._id) }}" class="d-flex gap-2">
+								<label class="visually-hidden" for="condition-{{ request._id }}">Return condition</label>
+								<select id="condition-{{ request._id }}" name="return_condition" class="form-select form-select-sm">
+									<option value="GOOD">GOOD</option>
+									<option value="FAIR">FAIR</option>
+									<option value="POOR">POOR</option>
+								</select>
+								<button type="submit" class="btn btn-sm btn-outline-primary" title="Return equipment" aria-label="Return equipment">
+									<i class="fa-solid fa-arrow-rotate-left me-1" aria-hidden="true"></i>Return
+								</button>
+							</form>
+							{% else %}
+							<span class="text-muted small">No action</span>
+							{% endif %}
+						</div>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+{% else %}
+<section class="requests-panel bg-white text-center p-5" aria-labelledby="empty-requests-title">
+	<i class="fa-solid fa-clipboard-check fa-2x text-primary mb-3" aria-hidden="true"></i>
+	<h3 id="empty-requests-title" class="h5">No Equipment Requests</h3>
+	<p class="text-muted mb-4">There are currently no equipment requests to review.</p>
+	<a href="{{ url_for('equipment.index') }}" class="btn btn-primary">
+		<i class="fa-solid fa-boxes-stacked me-2" aria-hidden="true"></i>Browse Equipment
+	</a>
+</section>
+{% endif %}
+{% endblock %}
+
